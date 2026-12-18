@@ -8,14 +8,19 @@
 #   - the '[tcl]' is defined through the syntax 'tcl' 
 yosys:
   bin: /home/xifan/github/OpenFPGA/build/yosys/yosys
+  runtime_script: "run.ys"
+  runtime_log: "run.log"
   options: "kargs"
 #  options: "pargs kargs"
 #  pargs:
 #    - name: "[tcl]"
   kargs:
-    - name: "-s [tcl]"
+    - name: "-s [runtime_script]"
+    - name: "-l [runtime_log]"
 snps_dc:
   bin: dc_shell
+  runtime_script: "run.tcl"
+  runtime_log: "run.log"
   options: "kargs"
   kargs:
-    - name: "-f [tcl]" 
+    - name: "-f [runtime_script]" 
