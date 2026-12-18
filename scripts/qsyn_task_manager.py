@@ -5,7 +5,6 @@ import os
 # Constants
 TECH_TAG = "technology"
 TECH_NAME_TAG = "name"
-TECH_ROOT_TAG = "root"
 TECH_CORNER_TAG = "corner"
 NETLIST_TAG = "netlist"
 NETLIST_INPUT_TAG = "input"
@@ -74,11 +73,6 @@ class QsynTaskManager:
     def technology_name(self):
         self.__check_valid()
         return self.__db_[TECH_TAG][TECH_NAME_TAG]
-
-    # get the selected device root dirctory
-    def technology_root(self):
-        self.__check_valid()
-        return self.__db_[TECH_TAG][TECH_ROOT_TAG]
 
     # get the selected device root dirctory
     def technology_corner(self):

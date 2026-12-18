@@ -22,11 +22,9 @@ class QsynDeviceManager:
             logging.info(f"\t{sc_lib}")
 
     # Infer a list of the file names representing standard cell library
-    def standard_cell_libs(self, root_dir, pvt_corner):
+    def standard_cell_libs(self, pvt_corner):
         self.__check_valid()
         root_abspath = os.path.abspath(self.__pdk_root_)
-        if root_dir:
-            root_abspath = os.path.abspath(root_dir)
         sc_libs = []
         for ilib in range(len(self.__sclib_names_)):
             if pvt_corner != self.__sclib_tags_[ilib]:
@@ -35,11 +33,9 @@ class QsynDeviceManager:
         return sc_libs
 
     # Get the file name representing standard cell library with a given tag
-    def find_standard_cell_library_by_tag(self, root_dir, pvt_corner, sc_lib_tag):
+    def find_standard_cell_library_by_tag(self, pvt_corner, sc_lib_tag):
         self.__check_valid()
         root_abspath = os.path.abspath(self.__pdk_root_)
-        if root_dir:
-            root_abspath = os.path.abspath(root_dir)
         for ilib in range(len(self.__sclib_names_)):
             if sc_lib_tag != self.__sclib_names_[ilib]:
                 continue
