@@ -165,7 +165,9 @@ class QsynJobManager:
                 run_cmd += " > " + self.__job_logs_[job_idx]
             logging.info(f"Run command:\n\t{run_cmd}\n")
             # Note: cwd is the run directory here, so resolve the log path from curr_dir
-            job_log_path = os.path.join(curr_dir, self.__rundirs_[job_idx], self.__job_logs_[job_idx])
+            job_log_path = os.path.join(
+                curr_dir, self.__rundirs_[job_idx], self.__job_logs_[job_idx]
+            )
             logging.info(f"Job log: {os.path.abspath(job_log_path)}")
             # Current, we have to disable checks because PrimeTime has issues when loading library compilers
             subprocess.run(run_cmd, shell=True, check=False)

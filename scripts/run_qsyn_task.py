@@ -404,8 +404,12 @@ if __name__ == "__main__":
             # Generate tcl script to run PTPX
             curr_syn_tool = task_mgr.synth_task_compile_tool(synth_task_id)
             curr_tool = task_mgr.synth_task_compile_tool(synth_task_id)
-            tcl_fpath = generate_qsyn_runtime_fpath(qsyn_job_rundir, tool_mgr.runtime_script(curr_tool))
-            log_fpath = generate_qsyn_runtime_fpath(qsyn_job_rundir, tool_mgr.runtime_log(curr_tool))
+            tcl_fpath = generate_qsyn_runtime_fpath(
+                qsyn_job_rundir, tool_mgr.runtime_script(curr_tool)
+            )
+            log_fpath = generate_qsyn_runtime_fpath(
+                qsyn_job_rundir, tool_mgr.runtime_log(curr_tool)
+            )
             if not args.parse_report_only:
                 num_errors += generate_qsyn_tcl_file(
                     tcl_fpath,
@@ -418,7 +422,7 @@ if __name__ == "__main__":
                     config_mem_mgr,
                 )
             job_mgr.set_tcl_script(job_name, tcl_fpath)
-           
+
             # Config the tool, binary and args for the current job
             cust_args = {}
             cust_args[qsyn_tool_manager.RUNTIME_SCRIPT_KEYWORD] = [str(os.path.abspath(tcl_fpath))]
