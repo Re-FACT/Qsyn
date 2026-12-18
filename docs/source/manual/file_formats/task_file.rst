@@ -24,10 +24,6 @@ Technology-related information should be defined under the ``technology`` sectio
 
   A unique name of the technology. Available technologies are ``s40ulp`` and ``t22ulp``
 
-.. option:: root="<string>"
-
-  Define the root directory of a PDK. Suggest to use absolute path when running a local test. 
-
 .. option:: corner="<string>"
 
   Specify the corner to be considered for process variations. For example: 

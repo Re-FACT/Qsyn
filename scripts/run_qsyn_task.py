@@ -53,8 +53,8 @@ def find_current_task_is_selected(curr_task_name, task_names):
 
 #####################################################################
 # Generate the tcl script for a synthesis task
-def generate_qsyn_tcl_filename(tcldir):
-    return os.path.join(os.path.abspath(tcldir), QSYN_TCL_FNAME)
+def generate_qsyn_runtime_fpath(tcldir, fname):
+    return os.path.join(os.path.abspath(tcldir), fname)
 
 
 #####################################################################
@@ -67,8 +67,7 @@ def generate_qsyn_tcl_common_part(tcl_writer, task_mgr, device_mgr):
 
     # Add db one by one
     pvt_corner_label = task_mgr.technology_corner()
-    db_root = task_mgr.technology_root()
-    for sc_lib in device_mgr.standard_cell_libs(db_root, pvt_corner_label):
+    for sc_lib in device_mgr.standard_cell_libs(pvt_corner_label):
         tcl_writer.add_db(sc_lib)
 
     for link_lib in task_mgr.netlist_link_path():
@@ -149,7 +148,7 @@ def process_subblocks_depends(task_id):
 # Generate the tcl script for a synthesis task for report timing purpose
 #####################################################################
 def generate_qsyn_tcl_file(
-    tclfname,
+    tcl_fname,
     selected_syn_tool,
     task_mgr,
     device_mgr,
@@ -173,18 +172,17 @@ def generate_qsyn_tcl_file(
     # Organize the variable for target library
     target_sc_libs = []
     pvt_corner_label = task_mgr.technology_corner()
-    db_root = task_mgr.technology_root()
 
     tgt_lib_fpath_map = {}
+    for sc_lib_tag in task_mgr.synth_task_target_library(task_id):
+        curr_target_sc_lib = device_mgr.find_standard_cell_library_by_tag(
+            pvt_corner_label, sc_lib_tag
+        )
+        if not curr_target_sc_lib:
+            raise Exception(f"Invalid standard cell library name '{sc_lib_tag}'")
+        target_sc_libs.append(curr_target_sc_lib)
+        tgt_lib_fpath_map[sc_lib_tag] = curr_target_sc_lib
     if task_mgr.synth_task_require_compile(task_id):
-        for sc_lib_tag in task_mgr.synth_task_target_library(task_id):
-            curr_target_sc_lib = device_mgr.find_standard_cell_library_by_tag(
-                db_root, pvt_corner_label, sc_lib_tag
-            )
-            if not curr_target_sc_lib:
-                raise Exception(f"Invalid standard cell library name '{sc_lib_tag}'")
-            target_sc_libs.append(curr_target_sc_lib)
-            tgt_lib_fpath_map[sc_lib_tag] = curr_target_sc_lib
         tcl_writer.set_target_libs(target_sc_libs)
 
     # Add variables for micro floorplan synth
@@ -404,11 +402,17 @@ if __name__ == "__main__":
             job_mgr.create_job(job_name, mode)
             qsyn_job_rundir = job_mgr.qsyn_rundir(job_name)
             # Generate tcl script to run PTPX
-            tcl_fname = generate_qsyn_tcl_filename(qsyn_job_rundir)
             curr_syn_tool = task_mgr.synth_task_compile_tool(synth_task_id)
+            curr_tool = task_mgr.synth_task_compile_tool(synth_task_id)
+            tcl_fpath = generate_qsyn_runtime_fpath(
+                qsyn_job_rundir, tool_mgr.runtime_script(curr_tool)
+            )
+            log_fpath = generate_qsyn_runtime_fpath(
+                qsyn_job_rundir, tool_mgr.runtime_log(curr_tool)
+            )
             if not args.parse_report_only:
                 num_errors += generate_qsyn_tcl_file(
-                    tcl_fname,
+                    tcl_fpath,
                     curr_syn_tool,
                     task_mgr,
                     device_mgr,
@@ -417,13 +421,16 @@ if __name__ == "__main__":
                     mux_module_mgr,
                     config_mem_mgr,
                 )
-            job_mgr.set_tcl_script(job_name, tcl_fname)
+            job_mgr.set_tcl_script(job_name, tcl_fpath)
+
             # Config the tool, binary and args for the current job
             cust_args = {}
-            cust_args[qsyn_tool_manager.TCL_KEYWORD] = [str(os.path.abspath(tcl_fname))]
-            curr_tool = task_mgr.synth_task_compile_tool(synth_task_id)
+            cust_args[qsyn_tool_manager.RUNTIME_SCRIPT_KEYWORD] = [str(os.path.abspath(tcl_fpath))]
+            cust_args[qsyn_tool_manager.RUNTIME_LOG_KEYWORD] = [str(os.path.abspath(log_fpath))]
             curr_tool_bin = tool_mgr.binary_path(curr_tool)
             curr_tool_args = tool_mgr.tool_args(curr_tool, cust_args)
+            job_mgr.set_job_log(job_name, log_fpath)
+            job_mgr.set_job_log_in_args(job_name, tool_mgr.log_in_args(curr_tool))
             job_mgr.set_tool(job_name, curr_tool, curr_tool_bin, curr_tool_args)
             for curr_rpt_id in task_mgr.synth_task_reports(synth_task_id):
                 curr_rpt_file = task_mgr.synth_task_report_path(

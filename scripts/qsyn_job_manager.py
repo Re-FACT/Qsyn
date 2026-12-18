@@ -24,6 +24,10 @@ class QsynJobManager:
         self.__job_tool_names_ = []
         self.__job_tool_bins_ = []
         self.__job_tool_args_ = []
+        self.__job_logs_ = []  # Log file of each job (relative to its run directory, or absolute)
+        self.__job_log_in_args_ = (
+            []
+        )  # Flag if the tool arguments already specify the log file (no shell redirect needed)
         self.__tcl_scripts_ = []
         self.__rundirs_ = (
             []
@@ -51,6 +55,8 @@ class QsynJobManager:
         self.__job_tool_names_.append("")
         self.__job_tool_bins_.append("")
         self.__job_tool_args_.append("")
+        self.__job_logs_.append(QSYN_LOG_FILE)
+        self.__job_log_in_args_.append(False)
         self.__tcl_scripts_.append("")
         # Set a default value
         self.__rundirs_.append(self.__rundir_prefix_ + "_" + job_name)
@@ -64,6 +70,35 @@ class QsynJobManager:
         job_idx = self.__job_names_.index(job_name)
         return self.__rundirs_[job_idx]
 
+    # Get the log file of a given job. A relative path is relative to the job's runtime directory
+    def qsyn_log(self, job_name):
+        if job_name not in self.__job_names_:
+            raise Exception("Intend to access/mutate a job which has not been created!")
+        job_idx = self.__job_names_.index(job_name)
+        return self.__job_logs_[job_idx]
+
+    # Get the log file of a given job as an absolute path
+    def qsyn_log_abspath(self, job_name):
+        if job_name not in self.__job_names_:
+            raise Exception("Intend to access/mutate a job which has not been created!")
+        job_idx = self.__job_names_.index(job_name)
+        # os.path.join keeps the log path as is when it is already absolute
+        return os.path.abspath(os.path.join(self.__rundirs_[job_idx], self.__job_logs_[job_idx]))
+
+    # Set the log file of a given job. Default is QSYN_LOG_FILE
+    def set_job_log(self, job_name, val):
+        if job_name not in self.__job_names_:
+            raise Exception("Intend to access/mutate a job which has not been created!")
+        job_idx = self.__job_names_.index(job_name)
+        self.__job_logs_[job_idx] = val
+
+    # Set the log file of a given job. Default is QSYN_LOG_FILE
+    def set_job_log_in_args(self, job_name, val):
+        if job_name not in self.__job_names_:
+            raise Exception("Intend to access/mutate a job which has not been created!")
+        job_idx = self.__job_names_.index(job_name)
+        self.__job_log_in_args_[job_idx] = val
+
     # Set the tcl script to run the DC job
     def set_tcl_script(self, job_name, val):
         if job_name not in self.__job_names_:
@@ -71,7 +106,9 @@ class QsynJobManager:
         job_idx = self.__job_names_.index(job_name)
         self.__tcl_scripts_[job_idx] = val
 
-    def set_tool(self, job_name, tool_name, tool_bin, tool_args):
+    # log_in_args: set True when tool_args already direct the tool to write the job log
+    # (e.g. through the [runtime_log] keyword). Otherwise the job log is captured by redirecting stdout
+    def set_tool(self, job_name, tool_name, tool_bin, tool_args, log_in_args=False):
         if job_name not in self.__job_names_:
             raise Exception("Intend to access/mutate a job which has not been created!")
         job_idx = self.__job_names_.index(job_name)
@@ -83,6 +120,7 @@ class QsynJobManager:
         self.__job_tool_names_[job_idx] = tool_name
         self.__job_tool_bins_[job_idx] = tool_bin
         self.__job_tool_args_[job_idx] = tool_args
+        self.__job_log_in_args_[job_idx] = log_in_args
 
     # Set the runtime directory to execute DC job
     def set_runtime_dir(self, job_name, val):
@@ -121,13 +159,16 @@ class QsynJobManager:
             os.chdir(os.path.join(curr_dir, self.__rundirs_[job_idx]))
             logging.debug(f"Changed to directory: {self.__rundirs_[job_idx]}")
             # Run synthesis
-            run_cmd = (
-                self.__job_tool_bins_[job_idx]
-                + self.__job_tool_args_[job_idx]
-                + " > "
-                + QSYN_LOG_FILE
-            )
+            run_cmd = self.__job_tool_bins_[job_idx] + self.__job_tool_args_[job_idx]
+            # Capture the log by redirection unless the tool is already told where to write it
+            if not self.__job_log_in_args_[job_idx]:
+                run_cmd += " > " + self.__job_logs_[job_idx]
             logging.info(f"Run command:\n\t{run_cmd}\n")
+            # Note: cwd is the run directory here, so resolve the log path from curr_dir
+            job_log_path = os.path.join(
+                curr_dir, self.__rundirs_[job_idx], self.__job_logs_[job_idx]
+            )
+            logging.info(f"Job log: {os.path.abspath(job_log_path)}")
             # Current, we have to disable checks because PrimeTime has issues when loading library compilers
             subprocess.run(run_cmd, shell=True, check=False)
             # Restore
@@ -158,8 +199,7 @@ class QsynJobManager:
         job_idx = self.__job_names_.index(job_name)
         # Log runtime
         start_time = time.time()
-        log_path = os.path.join(self.__rundirs_[job_idx], QSYN_LOG_FILE)
-        log_abspath = os.path.abspath(log_path)
+        log_abspath = self.qsyn_log_abspath(job_name)
         # Check if the tcl script is valid
         if not os.path.isfile(log_abspath):
             raise Exception(f"Expect synthesis run log file at '{log_abspath}' but not found!")
@@ -196,8 +236,7 @@ class QsynJobManager:
         job_idx = self.__job_names_.index(job_name)
         # Log runtime
         start_time = time.time()
-        log_path = os.path.join(self.__rundirs_[job_idx], QSYN_LOG_FILE)
-        log_abspath = os.path.abspath(log_path)
+        log_abspath = self.qsyn_log_abspath(job_name)
         # Check if the tcl script is valid
         if not os.path.isfile(log_abspath):
             raise Exception(f"Expect synthesis run log file at '{log_abspath}' but not found!")
