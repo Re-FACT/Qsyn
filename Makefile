@@ -52,7 +52,7 @@ quick_test:
 
 reg_test:
 # Run regression tests (full flow run using ptpx)
-	${PYTHON_EXEC} test/scripts/run_reg_test.py --config test/common/test_config.yaml --task test/common/reg_test_task_list.yaml --root ${PWD} --j ${NUM_JOBS}
+	${PYTHON_EXEC} tests/scripts/run_reg_test.py --config test/common/test_config.yaml --task test/common/reg_test_task_list.yaml --root ${PWD} --j ${NUM_JOBS}
 
 doc:
 # Compile documentation in HTML format
