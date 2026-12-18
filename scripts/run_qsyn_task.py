@@ -53,8 +53,8 @@ def find_current_task_is_selected(curr_task_name, task_names):
 
 #####################################################################
 # Generate the tcl script for a synthesis task
-def generate_qsyn_tcl_filename(tcldir):
-    return os.path.join(os.path.abspath(tcldir), QSYN_TCL_FNAME)
+def generate_qsyn_runtime_fpath(tcldir, fname):
+    return os.path.join(os.path.abspath(tcldir), fname)
 
 
 #####################################################################
@@ -148,7 +148,7 @@ def process_subblocks_depends(task_id):
 # Generate the tcl script for a synthesis task for report timing purpose
 #####################################################################
 def generate_qsyn_tcl_file(
-    tclfname,
+    tcl_fname,
     selected_syn_tool,
     task_mgr,
     device_mgr,
@@ -402,11 +402,13 @@ if __name__ == "__main__":
             job_mgr.create_job(job_name, mode)
             qsyn_job_rundir = job_mgr.qsyn_rundir(job_name)
             # Generate tcl script to run PTPX
-            tcl_fname = generate_qsyn_tcl_filename(qsyn_job_rundir)
             curr_syn_tool = task_mgr.synth_task_compile_tool(synth_task_id)
+            curr_tool = task_mgr.synth_task_compile_tool(synth_task_id)
+            tcl_fpath = generate_qsyn_runtime_fpath(qsyn_job_rundir, tool_mgr.runtime_script(curr_tool))
+            log_fpath = generate_qsyn_runtime_fpath(qsyn_job_rundir, tool_mgr.runtime_log(curr_tool))
             if not args.parse_report_only:
                 num_errors += generate_qsyn_tcl_file(
-                    tcl_fname,
+                    tcl_fpath,
                     curr_syn_tool,
                     task_mgr,
                     device_mgr,
@@ -415,13 +417,16 @@ if __name__ == "__main__":
                     mux_module_mgr,
                     config_mem_mgr,
                 )
-            job_mgr.set_tcl_script(job_name, tcl_fname)
+            job_mgr.set_tcl_script(job_name, tcl_fpath)
+           
             # Config the tool, binary and args for the current job
             cust_args = {}
-            cust_args[qsyn_tool_manager.TCL_KEYWORD] = [str(os.path.abspath(tcl_fname))]
-            curr_tool = task_mgr.synth_task_compile_tool(synth_task_id)
+            cust_args[qsyn_tool_manager.RUNTIME_SCRIPT_KEYWORD] = [str(os.path.abspath(tcl_fpath))]
+            cust_args[qsyn_tool_manager.RUNTIME_LOG_KEYWORD] = [str(os.path.abspath(log_fpath))]
             curr_tool_bin = tool_mgr.binary_path(curr_tool)
             curr_tool_args = tool_mgr.tool_args(curr_tool, cust_args)
+            job_mgr.set_job_log(job_name, log_fpath)
+            job_mgr.set_job_log_in_args(job_name, tool_mgr.log_in_args(curr_tool))
             job_mgr.set_tool(job_name, curr_tool, curr_tool_bin, curr_tool_args)
             for curr_rpt_id in task_mgr.synth_task_reports(synth_task_id):
                 curr_rpt_file = task_mgr.synth_task_report_path(

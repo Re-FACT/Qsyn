@@ -19,7 +19,7 @@ RUNTIME_LOG_KEYWORD = "[runtime_log]"
 
 
 # Class of a tool manager
-class EzRegToolManager:
+class QsynToolManager:
     def __init__(self):
         # Internal data
         self.__db_ = {}
