@@ -346,6 +346,9 @@ class QsynTclWriter:
         self.__write_setvar_line(fp, CMD_LINK_PATH, '"' + link_path_val + '"')
 
     def __write_custom_recipe(self, fp, src_recipe_file):
+        # No need to include if optimization is not required
+        if not src_recipe_file:
+            return
         with open(src_recipe_file, "r") as infile:
             # Loop through each line in the source file
             for line in infile:

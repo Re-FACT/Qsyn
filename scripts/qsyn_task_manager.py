@@ -309,15 +309,11 @@ class QsynTaskManager:
 
     def synth_task_compile_tool(self, task_idx):
         self.__check_valid()
-        if self.synth_task_require_compile(task_idx):
-            if TASKS_COMPILE_TOOL_TAG not in self.__db_[TASKS_TAG][task_idx][TASKS_COMPILE_TAG]:
-                raise Exception(
-                    f"Required syntax '{TASKS_COMPILE_TOOL_TAG}' not defined under task '{self.synth_task_name(task_idx)}' which requires optimization"
-                )
-            return self.__db_[TASKS_TAG][task_idx][TASKS_COMPILE_TAG][TASKS_COMPILE_TOOL_TAG]
-        raise Exception(
-            f"Required syntax '{TASKS_COMPILE_TAG}' not defined under task '{self.synth_task_name(task_idx)}'"
-        )
+        if TASKS_COMPILE_TOOL_TAG not in self.__db_[TASKS_TAG][task_idx][TASKS_COMPILE_TAG]:
+            raise Exception(
+                f"Required syntax '{TASKS_COMPILE_TOOL_TAG}' not defined under task '{self.synth_task_name(task_idx)}' which requires optimization"
+            )
+        return self.__db_[TASKS_TAG][task_idx][TASKS_COMPILE_TAG][TASKS_COMPILE_TOOL_TAG]
 
     def synth_task_optimization_recipe(self, task_idx):
         self.__check_valid()
