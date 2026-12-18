@@ -1,0 +1,39 @@
+# General settings, including device and pdk information
+technology:
+  name: sky130
+  corner: tt_100C_1v80 
+  
+netlist:
+  input: "./post_synth_netlist"
+  exclude:
+    - "fabric_netlists.v"
+  output: "./dummy"
+
+common_sdc:
+  - "./sdc/test1.tcl"
+  - "./sdc/test2.tcl"
+
+synth_tasks: 
+  - name: grid_io # Synthesis task description which can be applied to a number of modules. Serve as a unified synthesis recipe which is applicable to a wide range of modules.
+    current_design:
+      - grid_io_top_top
+      - grid_io_right_right
+      - grid_io_left_left
+      - grid_io_bottom_bottom
+      - grid_clb
+    flatten: true
+    compile:
+      tool: yosys
+      # Analze-only. No optimization recipe is required
+    target_library: 
+      - "hd" 
+    reports:  
+      # Yosys only support report area and 
+      - name: area
+        type: area_report # This report will be parsed and summary will be extracted
+        path: "./reports/post_synth/[current_design]_area.json" 
+        # [current_target_lib] will be replaced by the target_library
+        # Must use json for area report as the Qor parser only support the format
+        commands:
+          - "stat -liberty [current_target_lib] -json"
+        remove_time_stamp: true

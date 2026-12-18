@@ -7,7 +7,7 @@
 # Where in the task configuration file,
 #   - the '[tcl]' is defined through the syntax 'tcl' 
 yosys:
-  bin: yosys
+  bin: /home/xifan/github/OpenFPGA/build/yosys/yosys
   options: "kargs"
 #  options: "pargs kargs"
 #  pargs:
