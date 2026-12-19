@@ -308,12 +308,13 @@ class QsynTclWriter:
 
     def __yosys_write_report_command_line(self, fp, rptf, cmds, remove_time_stamp):
         fp.write(f"exec -- mkdir -p {os.path.dirname(rptf)}\n")
-        append_rpt = False
+        is_first_rpt = True
         for cmd in cmds:
             tee_opt = "-o"
-            if not append_rpt:
+            if is_first_rpt:
+                is_first_rpt = False
+            else:
                 tee_opt = "-a"
-                append_rpt = True
             fp.write(f"tee {tee_opt} {rptf} {cmd}\n")
         # Remove time stamp by default
         if remove_time_stamp:
