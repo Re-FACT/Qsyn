@@ -58,20 +58,25 @@ class QsynReportManager:
             self.__syn_timing_report_files_.append("")
             self.__syn_power_report_files_.append("")
 
-    # Parses a Yosys JSON file and extracts the 'area' value from the 'design' section.
+    # Parses a Yosys JSON file and extracts the area/num_cells values from the 'design' section.
     def __parse_yosys_area_report(self, rpt_file, design_name):
         try:
             with open(rpt_file, "r") as jfile:
                 data: Dict[str, Any] = json.load(jfile)
-
-            # Safely access the design section and the area key
-            raw_num_cells = data.get("design", {}).get("num_cells")
-            # Assign to area
+    
+            design_data = data.get("design") or {}
+            metrics = self.__rpt_db_.setdefault(design_name, {})
+    
             for curr_unified_tag, curr_ys_tag in YOSYS_AREA_TAGS.items():
-                raw_area_data = data.get("design", {}).get(curr_ys_tag)
-                if not design_name in self.__rpt_db_:
-                    self.__rpt_db_[design_name] = {}
-                self.__rpt_db_[design_name][curr_unified_tag] = float(raw_area_data)
+                raw_value = design_data.get(curr_ys_tag)
+                try:
+                    metrics[curr_unified_tag] = float(raw_value)
+                except (TypeError, ValueError):
+                    print(
+                        f"Warning: '{curr_ys_tag}' missing or non-numeric in "
+                        f"'{rpt_file}'; defaulting {curr_unified_tag} to 0.0."
+                    )
+                    metrics[curr_unified_tag] = 0.0
         except FileNotFoundError:
             print(f"Error: The file '{rpt_file}' was not found.")
             return None
