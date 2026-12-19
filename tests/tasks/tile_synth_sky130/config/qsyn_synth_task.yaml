@@ -17,14 +17,47 @@ common_sdc:
   - "./sdc/test2.tcl"
 
 synth_tasks: 
-  - name: grid_io # Synthesis task description which can be applied to a number of modules. Serve as a unified synthesis recipe which is applicable to a wide range of modules.
+  - name: common # Synthesis task description which can be applied to a number of modules. Serve as a unified synthesis recipe which is applicable to a wide range of modules.
     current_design:
       - grid_io_top_top
       - grid_io_right_right
       - grid_io_left_left
       - grid_io_bottom_bottom
       - grid_clb
-    flatten: true
+      - cbx_0_
+      - cbx_1_
+      - cbx_2_
+      - cbx_3_
+      - cbx_4_
+      - cbx_5_
+      - cbx_6_
+      - cby_0_
+      - cby_1_
+      - cby_2_
+      - cby_3_
+      - cby_4_
+      - cby_5_
+      - cby_6_
+      - cby_7_
+      - sb_0_
+      - sb_10_
+      - sb_11_
+      - sb_12_
+      - sb_13_
+      - sb_14_
+      - sb_15_
+      - sb_16_
+      - sb_1_
+      - sb_2_
+      - sb_3_
+      - sb_4_
+      - sb_5_
+      - sb_6_
+      - sb_7_
+      - sb_8_
+      - sb_9_
+      - direct_interc
+    flatten: false
     compile:
       tool: yosys
       # The custom optimization recipe to run synthesis
@@ -42,49 +75,3 @@ synth_tasks:
         commands:
           - "stat -liberty [current_target_lib] -json"
         remove_time_stamp: true
-    # All the subblocks should be synthesis before running the current blocks
-    subblocks:
-      - name: pi
-        pattern: logical_tile_io_pi_mode_io_pi_
-        flatten: false
-        depends:
-          - pi_ff
-        compile:
-          tool: yosys
-          # The custom optimization recipe to run synthesis
-          optimization_recipe: ys_opt.ys
-        rename_prefix: true
-      - name: po
-        pattern: logical_tile_io_po_mode_io_po_
-        flatten: false
-        depends:
-          - po_ff
-        compile:
-          tool: yosys
-          # The custom optimization recipe to run synthesis
-          optimization_recipe: ys_opt.ys
-        rename_prefix: true
-      - name: pi_ff
-        pattern: logical_tile_io_pi_mode_physical__iopad_mode_default__ff
-        flatten: false
-        compile:
-          tool: yosys
-          # The custom optimization recipe to run synthesis
-          optimization_recipe: ys_opt.ys
-        rename_prefix: true
-      - name: po_ff
-        pattern: logical_tile_io_po_mode_physical__iopad_mode_default__ff
-        flatten: false
-        compile:
-          tool: yosys
-          # The custom optimization recipe to run synthesis
-          optimization_recipe: ys_opt.ys
-        rename_prefix: true
-      - name: config_mem
-        pattern: [from_config_mem]
-        flatten: false
-        compile:
-          tool: yosys
-          # The custom optimization recipe to run synthesis
-          optimization_recipe: ys_opt.ys
-        rename_prefix: false

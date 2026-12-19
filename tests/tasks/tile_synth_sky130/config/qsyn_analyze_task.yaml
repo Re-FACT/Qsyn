@@ -14,14 +14,26 @@ common_sdc:
   - "./sdc/test2.tcl"
 
 synth_tasks: 
-  - name: grid_io # Synthesis task description which can be applied to a number of modules. Serve as a unified synthesis recipe which is applicable to a wide range of modules.
+  - name: tiles # Synthesis task description which can be applied to a number of modules. Serve as a unified synthesis recipe which is applicable to a wide range of modules.
     current_design:
-      - grid_io_top_top
-      - grid_io_right_right
-      - grid_io_left_left
-      - grid_io_bottom_bottom
-      - grid_clb
-    flatten: true
+      - tile_0__EMPTY_id7_
+      - tile_10__io_top_top_id1_
+      - tile_11__io_bottom_bottom_id5_
+      - tile_12__clb_id15_
+      - tile_13__clb_id16_
+      - tile_14__EMPTY_id4_
+      - tile_15__io_right_right_id3_
+      - tile_16__io_right_right_id2_
+      - tile_1__io_left_left_id8_
+      - tile_2__io_left_left_id9_
+      - tile_3__io_left_left_id10_
+      - tile_4__io_left_left_id11_
+      - tile_5__io_left_left_id12_
+      - tile_6__EMPTY_id0_
+      - tile_7__io_bottom_bottom_id6_
+      - tile_8__clb_id13_
+      - tile_9__clb_id14_
+    flatten: false
     compile:
       tool: yosys
       # Analyze-only. No optimization recipe is required
