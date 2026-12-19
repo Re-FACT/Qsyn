@@ -24,9 +24,7 @@ synth_tasks:
     flatten: true
     compile:
       tool: yosys
-      # Analze-only. No optimization recipe is required
-    target_library: 
-      - "hd" 
+      # Analyze-only. No optimization recipe is required
     reports:  
       # Yosys only support report area and 
       - name: area
