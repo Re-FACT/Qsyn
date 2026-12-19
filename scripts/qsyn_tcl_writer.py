@@ -310,7 +310,7 @@ class QsynTclWriter:
         fp.write(f"exec -- mkdir -p {os.path.dirname(rptf)}\n")
         is_first_rpt = True
         for cmd in cmds:
-            tee_opt = ""
+            tee_opt = "-o"
             if is_first_rpt:
                 is_first_rpt = False
             else:
