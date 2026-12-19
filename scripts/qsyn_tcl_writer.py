@@ -312,7 +312,7 @@ class QsynTclWriter:
         for cmd in cmds:
             tee_opt = ""
             if is_first_rpt:
-                is_first_rpt = False 
+                is_first_rpt = False
             else:
                 tee_opt = "-a"
             fp.write(f"tee {tee_opt} {rptf} {cmd}\n")
