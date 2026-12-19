@@ -1,0 +1,78 @@
+# General settings, including device and pdk information
+technology:
+  name: sky130
+  corner: tt_100C_1v80 
+  
+netlist:
+  input: "./netlist/"
+  exclude:
+    - "fabric_netlists.v"
+    - "efpga_circuits.v"
+# If there is any hard macro, use the link path
+#  link_path:
+#     - "./release/dp/reg128.db"
+  output: "./post_synth_netlist"
+
+common_sdc:
+  - "./sdc/test1.tcl"
+  - "./sdc/test2.tcl"
+
+synth_tasks: 
+  - name: common # Synthesis task description which can be applied to a number of modules. Serve as a unified synthesis recipe which is applicable to a wide range of modules.
+    current_design:
+      - grid_io_top_top
+      - grid_io_right_right
+      - grid_io_left_left
+      - grid_io_bottom_bottom
+      - grid_clb
+      - cbx_0_
+      - cbx_1_
+      - cbx_2_
+      - cbx_3_
+      - cbx_4_
+      - cbx_5_
+      - cbx_6_
+      - cby_0_
+      - cby_1_
+      - cby_2_
+      - cby_3_
+      - cby_4_
+      - cby_5_
+      - cby_6_
+      - cby_7_
+      - sb_0_
+      - sb_10_
+      - sb_11_
+      - sb_12_
+      - sb_13_
+      - sb_14_
+      - sb_15_
+      - sb_16_
+      - sb_1_
+      - sb_2_
+      - sb_3_
+      - sb_4_
+      - sb_5_
+      - sb_6_
+      - sb_7_
+      - sb_8_
+      - sb_9_
+      - direct_interc
+    flatten: false
+    compile:
+      tool: yosys
+      # The custom optimization recipe to run synthesis
+      # If not provided, no optimization is applied. The flow is for analyzing only
+      optimization_recipe: config/ys_opt.ys
+    target_library: 
+      - "hd" 
+    reports:  
+      # Yosys only support report area and 
+      - name: area
+        type: area_report # This report will be parsed and summary will be extracted
+        path: "./reports/[current_design]_area.json" 
+        # [current_target_lib] will be replaced by the target_library
+        # Must use json for area report as the Qor parser only support the format
+        commands:
+          - "stat -liberty [current_target_lib] -json"
+        remove_time_stamp: true

@@ -37,7 +37,8 @@ jobs:
           cd etc/pdk/sky130
           tar -xzvf sky130_std_cells.tar.gz
 
-      - name: Running test
+      # TODO: Use ezreg 
+      - name: Running test0
         shell: bash
         run: |
           cd tests/tasks/quick_test_sky130
@@ -46,3 +47,14 @@ jobs:
           make synth
           make parse_report
           make analyze
+
+      - name: Running test1
+        shell: bash
+        run: |
+          cd tests/tasks/tile_synth_sky130
+          make generate_script_only
+          make clean
+          make synth_block
+          make parse_block_report
+          make analyze_tile
+          make parse_tile_report

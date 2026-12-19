@@ -1,0 +1,49 @@
+# General settings, including device and pdk information
+technology:
+  name: sky130
+  corner: tt_100C_1v80 
+  
+netlist:
+  input: "./post_synth_netlist"
+  exclude:
+    - "fabric_netlists.v"
+  output: "./dummy"
+
+common_sdc:
+  - "./sdc/test1.tcl"
+  - "./sdc/test2.tcl"
+
+synth_tasks: 
+  - name: tiles # Synthesis task description which can be applied to a number of modules. Serve as a unified synthesis recipe which is applicable to a wide range of modules.
+    current_design:
+      - tile_0__EMPTY_id7_
+      - tile_10__io_top_top_id1_
+      - tile_11__io_bottom_bottom_id5_
+      - tile_12__clb_id15_
+      - tile_13__clb_id16_
+      - tile_14__EMPTY_id4_
+      - tile_15__io_right_right_id3_
+      - tile_16__io_right_right_id2_
+      - tile_1__io_left_left_id8_
+      - tile_2__io_left_left_id9_
+      - tile_3__io_left_left_id10_
+      - tile_4__io_left_left_id11_
+      - tile_5__io_left_left_id12_
+      - tile_6__EMPTY_id0_
+      - tile_7__io_bottom_bottom_id6_
+      - tile_8__clb_id13_
+      - tile_9__clb_id14_
+    flatten: false
+    compile:
+      tool: yosys
+      # Analyze-only. No optimization recipe is required
+    reports:  
+      # Yosys only support report area and 
+      - name: area
+        type: area_report # This report will be parsed and summary will be extracted
+        path: "./reports/post_synth/[current_design]_area.json" 
+        # [current_target_lib] will be replaced by the target_library
+        # Must use json for area report as the Qor parser only support the format
+        commands:
+          - "stat -liberty [current_link_lib] -json"
+        remove_time_stamp: true
