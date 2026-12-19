@@ -242,11 +242,12 @@ class QsynTclWriter:
 
     # Create a line of appvar
     def __yosys_write_add_verilog_line(self, fp, val, ftype):
+        # TODO: Think about read_verilog -blackbox for hierarchical synthesis
         if ftype == SYSTEM_VERILOG_FILE_TYPE:
-            fp.write(f"read_verilog -sv {val}\n")
+            fp.write(f"read_verilog -nooverwrite -sv {val}\n")
             self.__sv_nlist_cnt_ += 1
         elif ftype == VERILOG_FILE_TYPE:
-            fp.write(f"read_verilog {val}\n")
+            fp.write(f"read_verilog -nooverwrite {val}\n")
             self.__v_nlist_cnt_ += 1
         else:
             raise Exception(
