@@ -63,10 +63,10 @@ class QsynReportManager:
         try:
             with open(rpt_file, "r") as jfile:
                 data: Dict[str, Any] = json.load(jfile)
-    
+
             design_data = data.get("design") or {}
             metrics = self.__rpt_db_.setdefault(design_name, {})
-    
+
             for curr_unified_tag, curr_ys_tag in YOSYS_AREA_TAGS.items():
                 raw_value = design_data.get(curr_ys_tag)
                 try:
