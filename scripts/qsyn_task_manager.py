@@ -348,11 +348,12 @@ class QsynTaskManager:
         temp_fname = temp_fname.replace(
             CURRENT_PATH_KEYWORD, self.synth_task_report_path(task_idx, design_idx, rpt_idx)
         )
-        curr_tgt_libs = self.synth_task_target_library(task_idx)
-        self.__check_target_lib_for_reserved_words(curr_tgt_libs)
-        temp_fname = temp_fname.replace(
-            CURRENT_TARGET_LIB_KEYWORD, tgt_lib_fpath_map[curr_tgt_libs[0]]
-        )
+        if CURRENT_TARGET_LIB_KEYWORD in temp_fname:
+            curr_tgt_libs = self.synth_task_target_library(task_idx)
+            self.__check_target_lib_for_reserved_words(curr_tgt_libs)
+            temp_fname = temp_fname.replace(
+                CURRENT_TARGET_LIB_KEYWORD, tgt_lib_fpath_map[curr_tgt_libs[0]]
+            )
         if design_idx != None:
             temp_fname = temp_fname.replace(
                 CURRENT_DESIGN_KEYWORD, self.synth_task_current_design(task_idx, design_idx)
