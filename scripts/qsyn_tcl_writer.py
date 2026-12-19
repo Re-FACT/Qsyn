@@ -20,6 +20,8 @@ TOOL_SNPS_DC = "snps_dc"
 TOOL_YOSYS = "yosys"
 SUPPORTED_TOOLS = [TOOL_YOSYS, TOOL_SNPS_DC]
 
+# Keywords
+CURRENT_LINK_LIB_KEYWORD = "[current_link_lib]"
 
 # Class of A general purpose Design Compiler Tcl writer
 class QsynTclWriter:
@@ -310,6 +312,10 @@ class QsynTclWriter:
         fp.write(f"exec -- mkdir -p {os.path.dirname(rptf)}\n")
         is_first_rpt = True
         for cmd in cmds:
+            tmp_cmd = cmd
+            tmp_cmd = tmp_cmd.replace(
+                CURRENT_LINK_LIB_KEYWORD, self.__dbs_[0]
+            )
             tee_opt = "-o"
             if is_first_rpt:
                 is_first_rpt = False

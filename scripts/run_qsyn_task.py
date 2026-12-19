@@ -174,15 +174,15 @@ def generate_qsyn_tcl_file(
     pvt_corner_label = task_mgr.technology_corner()
 
     tgt_lib_fpath_map = {}
-    for sc_lib_tag in task_mgr.synth_task_target_library(task_id):
-        curr_target_sc_lib = device_mgr.find_standard_cell_library_by_tag(
-            pvt_corner_label, sc_lib_tag
-        )
-        if not curr_target_sc_lib:
-            raise Exception(f"Invalid standard cell library name '{sc_lib_tag}'")
-        target_sc_libs.append(curr_target_sc_lib)
-        tgt_lib_fpath_map[sc_lib_tag] = curr_target_sc_lib
     if task_mgr.synth_task_require_compile(task_id):
+        for sc_lib_tag in task_mgr.synth_task_target_library(task_id):
+            curr_target_sc_lib = device_mgr.find_standard_cell_library_by_tag(
+                pvt_corner_label, sc_lib_tag
+            )
+            if not curr_target_sc_lib:
+                raise Exception(f"Invalid standard cell library name '{sc_lib_tag}'")
+            target_sc_libs.append(curr_target_sc_lib)
+            tgt_lib_fpath_map[sc_lib_tag] = curr_target_sc_lib
         tcl_writer.set_target_libs(target_sc_libs)
 
     # Add variables for micro floorplan synth

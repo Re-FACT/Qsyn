@@ -35,5 +35,5 @@ synth_tasks:
         # [current_target_lib] will be replaced by the target_library
         # Must use json for area report as the Qor parser only support the format
         commands:
-          - "stat -liberty [current_target_lib] -json"
+          - "stat -liberty [current_link_lib] -json"
         remove_time_stamp: true
