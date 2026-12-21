@@ -32,6 +32,7 @@ space_limit = 80  # Maximum space tuned for the screen width
 ALL_TASKS_SELECTED = "all"
 first_index = 0
 
+
 #####################################################################
 # Initialize logger
 #####################################################################
@@ -56,6 +57,7 @@ def setup_logging(log_file=None, log_mode="both"):
     logging.basicConfig(
         level=logging.INFO, format="[%(levelname)s] %(message)s", handlers=handlers, force=True
     )
+
 
 #####################################################################
 # Check if the current task name is selected by the given list of task names
