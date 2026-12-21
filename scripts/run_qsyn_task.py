@@ -12,6 +12,7 @@ import time
 from datetime import timedelta
 from datetime import datetime
 from xml.dom import minidom
+from pathlib import Path
 import qsyn_tcl_writer
 import qsyn_tool_manager
 import qsyn_task_manager
